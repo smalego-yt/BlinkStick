@@ -17,3 +17,15 @@ def Morph (led, sendChannel, nrLEDs, color1, color2, shiftTime, NrSteps):
 
         led.set_led_data(sendChannel, data)
         time.sleep(shiftTime/NrSteps)
+
+def FadeIn (led, sendChannel, LED, color2, shiftTime, NrSteps):
+    redT, greenT, blueT = (0, 0, 0)
+
+    for step in range(NrSteps + 1):
+        progress = step / NrSteps
+        redT = color2[0] * progress
+        greenT = color2[1] * progress
+        blueT = color2[2] * progress
+
+        led.set_color(sendChannel, index=LED ,red=round(redT), green=round(greenT), blue=round(blueT))            
+        time.sleep(shiftTime/NrSteps)
