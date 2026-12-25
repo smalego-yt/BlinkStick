@@ -10,6 +10,7 @@
 import random
 from blinkstick import blinkstick
 import keyboard
+import time
 
 # Find the first BlinkStick device connected to the computer
 led = blinkstick.find_first()
@@ -34,7 +35,37 @@ while True:
     if event.event_type == keyboard.KEY_DOWN:
         if event.name == "esc":
             quit()
-        
-        data = [random.randint(0, 255), random.randint(0, 255), random.randint(0, 255)] * numberOfLEDs  # Set all LEDs to blue
-        print("Key pressed:", event.name)
-        led.set_led_data(channel=channel, data=data)  # Change the color of all LEDs to a random color
+        elif event.name == "space":
+            print("Space key pressed! RAVE MODE ACTIVATED!")
+
+            # Wait until space is released
+            keyboard.wait( "space", suppress=False)
+
+            raave_mode = True
+            while raave_mode:
+                if keyboard.is_pressed("space"):
+                    raave_mode = False
+                    print("RAVE MODE DEACTIVATED!")
+                    break
+
+                data = []
+                for i in range(numberOfLEDs):
+                    red = random.randint(0, 255)
+                    green = random.randint(0, 255)
+                    blue = random.randint(0, 255)
+                    data.extend([red, green, blue])
+
+                led.set_led_data(channel=channel, data=data)
+                time.sleep(0.1)
+        else:
+            print("Key pressed:", event.name)
+
+            data = []
+            for i in range(numberOfLEDs):
+                red = random.randint(0, 255)
+                green = random.randint(0, 255)
+                blue = random.randint(0, 255)
+
+                data.extend([red, green, blue])
+            led.set_led_data(channel=channel, data=data)
+            time.sleep(0.1)
