@@ -1,71 +1,46 @@
-#set_led_data()
-#Control all LEDs individually in one frame.
-
-#set_color()
-#Change the colour of an individual LED.
-
-#set_led_count()
-#Configure how many LEDs you want to control.
-
 import random
 from blinkstick import blinkstick
 import keyboard
 import time
+import FancyFunctions as FF
+import threading
+import queue
 
-# Find the first BlinkStick device connected to the computer
+#%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+# Preperations for program
+
+# Connect to the first BlinkStick device found
 led = blinkstick.find_first()
 if led is None:
     print("No BlinkStick found!")
     quit()
-
 print("BlinkStick connected!")
 print("Serial:", led.get_serial())
 print("Description:", led.get_description())
 print("Number of LEDs: 32")
 #print("Number of LEDs:", led.get_led_count())
-channel = 0  # Set the channel to 0 (default channel for BlinkStick)
-numberOfLEDs = 32  # Set the number of LEDs to control
-led.set_led_count(numberOfLEDs)  # Set the number of LEDs to control
 
-#Keep listening for key presses and change the LED colors accordingly
-print("Listening for key presses...")
-while True:
-    event = keyboard.read_event()
+# Prepare the LED
+channel = 0 
+numberOfLEDs = 32
+led.set_led_count(numberOfLEDs)
 
-    if event.event_type == keyboard.KEY_DOWN:
-        if event.name == "esc":
-            quit()
-        elif event.name == "space":
-            print("Space key pressed! RAVE MODE ACTIVATED!")
+#%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+# Queue presses
+key_queue = queue.Queue()
 
-            # Wait until space is released
-            keyboard.wait( "space", suppress=False)
+def listen_for_keys():
+    while True:
+        event = keyboard.read_event()
 
-            raave_mode = True
-            while raave_mode:
-                if keyboard.is_pressed("space"):
-                    raave_mode = False
-                    print("RAVE MODE DEACTIVATED!")
-                    break
+        if event.event_type == keyboard.KEY_DOWN:
+            key_queue.put(event.name)
 
-                data = []
-                for i in range(numberOfLEDs):
-                    red = random.randint(0, 255)
-                    green = random.randint(0, 255)
-                    blue = random.randint(0, 255)
-                    data.extend([red, green, blue])
+# Run keyboard listener in a separate thread
+threading.Thread(target=listen_for_keys, daemon=True).start()
 
-                led.set_led_data(channel=channel, data=data)
-                time.sleep(0.1)
-        else:
-            print("Key pressed:", event.name)
+#%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-            data = []
-            for i in range(numberOfLEDs):
-                red = random.randint(0, 255)
-                green = random.randint(0, 255)
-                blue = random.randint(0, 255)
-
-                data.extend([red, green, blue])
-            led.set_led_data(channel=channel, data=data)
-            time.sleep(0.1)
+c1 = (255, 0, 0)  # Red
+c2 = (0, 0, 255)  # Blue
+FF.Morph(led, channel, 5, c1, c2, 3, 100)
