@@ -88,4 +88,4 @@ while True:
             blueT = random.randint(0, 255)
             data.extend([greenT, redT, blueT])
         led.set_led_data(channel, data)
-        time.sleep(0.1)
+        time.sleep(0.25)
