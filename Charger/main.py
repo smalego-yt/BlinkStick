@@ -43,26 +43,43 @@ threading.Thread(target=listen_for_keys, daemon=True).start()
 #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 # Charging
 
-loopTime = 0
+c1 = FF.GRBColor()
+i = 0
+totalPresses = 100000
 
-c1 = (random.randint(0, 255), random.randint(0, 255), random.randint(0, 255))
+while i < totalPresses:
+    if i % int(totalPresses/numberOfLEDs) == 0:
+        FF.FadeIn(led, channel, i//int(totalPresses/numberOfLEDs), c1, 0.1, 50)
+        i += 1
+    elif i % int(totalPresses/numberOfLEDs/50) == 0:
+        c2 = FF.GRBColor()
+        FF.Morph(led, channel, i//int(totalPresses/numberOfLEDs) + 1, c1, c2, 0.5, 100)
+        c1 = c2
+        i += 1
+    elif not keyQueue.empty():
+        keyQueue.get()
+        i += 1
+
+for i in range(numberOfLEDs):
+    FF.FadeIn(led, channel, i, (255, 0, 0), 0.5, 50)
+
+"""
+loopTime = 1000
+c1 = FF.GRBColor()
 for i in range(numberOfLEDs):
     FF.FadeIn(led, channel, i, c1, 1, 50)
-    time.sleep(loopTime/numberOfLEDs/2/1000)
-    c2 = (random.randint(0, 255), random.randint(0, 255), random.randint(0, 255))
+    time.sleep(loopTime/numberOfLEDs/2)
+    c2 = FF.GRBColor()
     FF.Morph(led, channel, i+1, c1, c2, 1, 100)
     c1 = c2
-    time.sleep(loopTime/numberOfLEDs/2/1000)
-
+    time.sleep(loopTime/numberOfLEDs/2)
+"""
 
 #%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 # RAVE!
 
 while True:
-    if keyboard.read_event().name == "esc":
-        print("Done!")
-        quit()
-    elif not keyQueue.empty():
+    if not keyQueue.empty():
         keyQueue.get()
         data = []
         for i in range(numberOfLEDs):

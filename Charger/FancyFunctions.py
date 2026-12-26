@@ -29,3 +29,15 @@ def FadeIn (led, sendChannel, LED, color2, shiftTime, NrSteps):
 
         led.set_color(sendChannel, index=LED ,red=round(redT), green=round(greenT), blue=round(blueT))            
         time.sleep(shiftTime/NrSteps)
+
+def GRBColor ():
+    r = random.randint(0, 1) * 255
+    g = random.randint(0, 1) * 255
+    b = random.randint(0, 1) * 255
+    
+    while (r != 0 and g != 0 and b != 0) or (r == 0 and g == 0 and b == 0):
+        r = random.randint(0, 1) * 255
+        g = random.randint(0, 1) * 255
+        b = random.randint(0, 1) * 255
+
+    return (g, r, b)
